@@ -1,7 +1,7 @@
 # CBC Longer Shot Trace — 设计说明
 
 **日期：** 2026-12-19  
-**目标实例：** `小鲨鱼航空学整合包v1.3.3`（Minecraft 1.21.1 / NeoForge 21.1.248 / Create 6.0.10 / Create Big Cannons 5.11.7）
+**目标实例：** `小鲨鱼航空学整合包v1.3.3`（Minecraft 1.21.1 / NeoForge 21.1.265 / Create 6.0.10 / Create Big Cannons 5.11.7）
 
 ## 目标
 
@@ -68,6 +68,6 @@ Shaolib 的客户端虚拟弹体拖尾仍按原版显示，不会因抑制本地
 ## 验证方式
 
 - 纯 Java 单元测试证明预算的寿命到期、阈值节流、每 tick 上限与寿命限幅。
-- `./gradlew build` 证明在真实 NeoForge 21.1.248 / CBC 5.11.7 / Create 6.0.10 编译类路径下构建成功并生成可安装 jar。
+- `./gradlew build` 证明在真实 NeoForge 21.1.265 / CBC 5.11.7 / Create 6.0.10 编译类路径下构建成功并生成可安装 jar。
 - 在整合包环境中启动并检查混入应用日志，条件允许时进行实机开火观察。
 - 不在仓库中提交整合包、第三方 jar 或私有日志。

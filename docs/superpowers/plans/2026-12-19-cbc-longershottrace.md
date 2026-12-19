@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Minecraft `1.21.1`、NeoForge `21.1.248`、Create `6.0.10`、Create Big Cannons `5.11.7`。
+- Minecraft `1.21.1`、NeoForge `21.1.265`、Create `6.0.10`、Create Big Cannons `5.11.7`。实际实例的启动元数据与日志确认加载器为 21.1.265；初稿依据邻居工程的 21.1.248，已在构建前更正。
 - 默认 `trailLifetimeMultiplier=4`、`broadcastRadiusBlocks=512`、`maxLiveTrailParticles=12000`、`maxTrailParticlesPerTick=2000`。
 - 默认客户端 `distantHorizonsFarClipBlocks=544`。
 - 不修改 `TrailSmokeParticle` 的贴图、颜色、透明度、缩放、运动或淡出代码。
