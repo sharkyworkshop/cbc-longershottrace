@@ -39,6 +39,9 @@ dependencies {
     testImplementation platform('org.junit:junit-bom:5.10.2')
     testImplementation 'org.junit.jupiter:junit-jupiter'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // ModDev attaches Minecraft/NeoForge to main compileOnly; tests need those
+    // supertypes too because TrailBatchPayload implements a Minecraft interface.
+    testImplementation files(sourceSets.main.compileClasspath)
 }
 
 tasks.named('test') { useJUnitPlatform() }
@@ -56,4 +59,3 @@ tasks.named('processResources', ProcessResources).configure {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
-
