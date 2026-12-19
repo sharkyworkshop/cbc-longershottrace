@@ -1,0 +1,59 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.143'
+}
+
+version = "${mod_version}+mc${minecraft_version}"
+group = mod_group_id
+base { archivesName = mod_id }
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+repositories {
+    maven { name = 'NeoForged-CDN'; url = 'https://neoforged.forgecdn.net/releases/' }
+    maven { name = 'BMCLAPI-Mirror'; url = 'https://bmclapi2.bangbang93.com/maven' }
+    mavenCentral()
+}
+repositories.withType(MavenArtifactRepository).configureEach { repo ->
+    def u = repo.url.toString()
+    if (u.contains('maven.neoforged.net/mojang-meta')) repo.setUrl('https://neoforged.forgecdn.net/mojang-meta/')
+    else if (u.contains('maven.neoforged.net')) repo.setUrl('https://neoforged.forgecdn.net/releases/')
+}
+
+neoForge {
+    version = project.neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+}
+
+dependencies {
+    // Populate libs/ with scripts/fetch-dependencies.ps1. These jars are compile-time only
+    // and are never bundled or committed; the game supplies them at runtime.
+    compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+
+    testImplementation platform('org.junit:junit-bom:5.10.2')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.named('test') { useJUnitPlatform() }
+
+tasks.named('processResources', ProcessResources).configure {
+    var properties = [
+        minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range,
+        neo_version_range: neo_version_range, loader_version_range: loader_version_range,
+        cbc_version_range: cbc_version_range, create_version_range: create_version_range,
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version,
+        mod_license: mod_license, mod_authors: mod_authors, mod_description: mod_description
+    ]
+    inputs.properties properties
+    filesMatching(['META-INF/neoforge.mods.toml']) { expand properties }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+

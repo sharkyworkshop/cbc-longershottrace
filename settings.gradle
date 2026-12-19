@@ -1,0 +1,9 @@
+pluginManagement {
+    repositories {
+        maven { url = 'https://bmclapi2.bangbang93.com/maven' }
+        gradlePluginPortal()
+        maven { url = 'https://maven.neoforged.net/releases' }
+    }
+}
+rootProject.name = 'cbc-longershottrace'
+
