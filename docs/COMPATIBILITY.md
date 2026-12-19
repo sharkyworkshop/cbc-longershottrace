@@ -1,6 +1,6 @@
 # 兼容性记录
 
-以下结论来自对目标实例 `小鲨鱼航空学整合包v1.3.3` 中实际 jar 的类文件检查、CBC 5.11.7+mc.1.21.1 官方对应 tag 的源码，以及反编译的附属字节码。没有修改或重新分发这些模组。
+以下结论来自对实际发布 jar 的类文件检查、CBC 5.11.7+mc.1.21.1 官方对应 tag 的源码，以及反编译的附属字节码。没有修改或重新分发这些模组。
 
 ## 捕获点为什么有效
 
@@ -12,12 +12,12 @@
 
 ## 已确认使用 CBC 拖尾粒子的组件
 
-对整合包 156 个 jar 做了常量池扫描，并用反编译源码核对调用上下文：
+对验证环境中的模组 jar 做了常量池扫描，并用反编译源码核对调用上下文：
 
 | 模组 | 版本 | 调用位置（节选） | 处理结果 |
 |---|---|---|---|
 | Create Big Cannons | 5.11.7 | `AbstractBigCannonProjectile.tick`、`AbstractAutocannonProjectile.tick` | 大炮/自动炮原版拖尾全部捕获 |
-| CBC Military Supplement | 3.0.7 | `AbstractDualCannonProjectile.tick`、`CBCMSClientHandlers.addTrailFromServer`、`AbstractRackedRocketProjectile`、`AbstractDualRackedRocketProjectile`、`AbstractRackedLoiteringRocketProjectile` | 弹体 tick 中的调用被捕获并套用延长/预算 |
+| CBC Military Supplement | 3.0.7 | `AbstractDualCannonProjectile.tick`、`CBCMSClientHandlers.addTrailFromServer`、`AbstractRackedRocketProjectile`、`AbstractDualRackedRocketProjectile`、`AbstractRackedLoiteringRocketProjectile` | 弹体 tick 中的调用被捕获并套用广播/预算 |
 | CBC Advanced Technology | 0.1.4c | `AbstractHeavyAutocannonProjectile.tick`、`AbstractRocket.tick`、`AbstractMediumRocket.tick` | 被捕获；燃料火箭的 `CannonSmokeParticleData` 火焰不处理 |
 | CBC Neo Warfare | 0.0.6v | `AbstractMediumcannonProjectile.tick`、`SmokeDischargerProjectile.tick` | 被捕获；仍生成原版烟雾粒子 |
 | Shaolib Munitions | 0.1.0 | `CbcMunitionClientEffects.emitTrailSmoke`（客户端虚拟弹道） | 没有服务端实体 tick 对应调用；不抑制、不延长、不远距广播，原版近距显示保持 |
@@ -31,6 +31,6 @@
 - **服务端来源。** 只在逻辑服务端实体 tick 中实际发出的拖尾会被延长/远播；纯客户端渲染器生成的拖尾继续按原版逻辑显示。
 - **预算先到先得。** 高负载时，已经在预算内的粒子保留，新粒子的接收概率下降。这样可避免卡顿尖峰，代价是拖尾变稀而不是缩短已有拖尾。
 - **服务器追帧。** 服务端预算按游戏 tick 计时；客户端另有按实际收到寿命计数的硬上限，因此服务端补发多个 tick 的包时不会让客户端实际存活粒子超过 `maxLiveTrailParticles`。服务端随机接收判定使用每维度私有随机源，不消耗 `ServerLevel.random`。
-- **淡出时机。** CBC 的 `TrailSmokeParticle` 固定从 `lifetime - 60` 开始淡出；本模组只改变寿命，所以粒子在相同龄期的贴图、颜色、缩放、透明度数值不变，但淡出会在更晚的游戏时刻开始，整体可见时长不与倍率严格成线性比例。
-- **Distant Horizons 3.4.1 与 SSRD 2.1.1。** 更新后的 DH 3.4.1 元数据声明与 SSRD < 1.8.6 不兼容，因此目标实例同步把 SSRD 从 1.8.8 更新到 2.1.1。SSRD 2.1.1 的 `GameRendererProjMixin` 在 `getProjectionMatrix` 返回时把远平面扩到约 200000，并用 `DHRenderUtilProjMixin` 对齐 DH 深度。本模组检测到 `ssrd` 已加载时跳过自己的 `getDepthFar` 修改，直接沿用 SSRD 的投影；未安装 SSRD 时才按 `distantHorizonsFarClipBlocks` 扩展。DH 的雾、LOD 过渡、光影与深度方向仍不在本模组控制内。
+- **默认寿命不变。** 默认 `trailLifetimeMultiplier=1`，不改变 CBC 的存留时间；广播只是在更远处重建同样的粒子。只有手动提高倍率后寿命才会变长：CBC 的 `TrailSmokeParticle` 固定从 `lifetime - 60` 开始淡出，因此提高倍率时淡出时刻后移，整体可见时长不与倍率严格成线性比例。
+- **Distant Horizons 3.4.1 与 SSRD 2.1.1。** DH 3.4.1 元数据声明与 SSRD < 1.8.6 不兼容，与 SSRD 2.1.x 搭配时应使用 2.1.0 及以上。SSRD 2.1.1 的 `GameRendererProjMixin` 在 `getProjectionMatrix` 返回时把远平面扩到约 200000，并用 `DHRenderUtilProjMixin` 对齐 DH 深度。本模组检测到 `ssrd` 已加载时跳过自己的 `getDepthFar` 修改，直接沿用 SSRD 的投影；未安装 SSRD 时才按 `distantHorizonsFarClipBlocks` 扩展。DH 的雾、LOD 过渡、光影与深度方向仍不在本模组控制内。
 - **版本。** 编译目标为 Minecraft 1.21.1、NeoForge 21.1.265、Create 6.0.10、CBC 5.11.7，运行兼容目标为 Distant Horizons 3.4.1 / SSRD 2.1.1。其他版本未做运行时验证；CBC 的内部包/方法若变更，混入目标可能失配。

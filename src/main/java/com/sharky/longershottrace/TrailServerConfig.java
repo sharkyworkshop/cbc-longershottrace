@@ -13,11 +13,11 @@ public final class TrailServerConfig {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
         builder.comment(
             "CBC Longer Shot Trace server settings.",
-            "Controls which CBC smoke trails are broadcast, how long they live, and the particle budget."
+            "Controls which CBC smoke trails are broadcast, optional lifetime scaling, and the particle budget."
         ).push("trails");
         TRAIL_LIFETIME_MULTIPLIER = builder
-            .comment("Multiplier applied to an original TrailSmokeParticleData lifetime before broadcast. 1 keeps vanilla duration.")
-            .defineInRange("trailLifetimeMultiplier", 4, 1, 32);
+            .comment("Optional multiplier applied to the original TrailSmokeParticleData lifetime before broadcast. 1 (default) keeps the vanilla duration; raise only if you explicitly want puffs to linger longer.")
+            .defineInRange("trailLifetimeMultiplier", 1, 1, 32);
         BROADCAST_RADIUS_BLOCKS = builder
             .comment("Players within this distance (blocks) of a puff receive it, even if the projectile entity is not tracked. 0 disables the mod.")
             .defineInRange("broadcastRadiusBlocks", 512, 0, 4096);
@@ -34,4 +34,3 @@ public final class TrailServerConfig {
     private TrailServerConfig() {
     }
 }
-
