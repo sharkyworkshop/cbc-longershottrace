@@ -1,6 +1,7 @@
 package com.sharky.longershottrace.trail;
 
 import java.util.Arrays;
+import java.util.function.DoubleSupplier;
 
 /**
  * Bounds the number of live broadcast trail particles for one server level.
@@ -73,10 +74,11 @@ public final class TrailBudget {
     }
 
     /**
-     * Tries to accept one particle. {@code roll} must be in [0, 1); callers on
-     * the server pass {@code level.random.nextDouble()}.
+     * Tries to accept one particle. {@code roll} is sampled lazily and only when
+     * the budget is inside its soft band, so below 90% utilisation no random
+     * number is consumed at all. Callers must not pass the shared level RNG.
      */
-    public boolean tryAccept(int lifetime, double roll) {
+    public boolean tryAccept(int lifetime, DoubleSupplier roll) {
         if (currentTick == Long.MIN_VALUE) {
             throw new IllegalStateException("beginTick must be called before tryAccept");
         }
@@ -90,8 +92,11 @@ public final class TrailBudget {
 
         double softBand = Math.max(1.0, maxLive * (1.0 - FULL_ACCEPTANCE_FRACTION));
         double probability = Math.min(1.0, remaining / softBand);
-        if (!(roll >= 0.0 && roll < probability)) {
-            return false;
+        if (probability < 1.0) {
+            double value = roll.getAsDouble();
+            if (!(value >= 0.0 && value < probability)) {
+                return false;
+            }
         }
 
         int ttl = Math.max(1, Math.min(lifetime, ringSize - 2));

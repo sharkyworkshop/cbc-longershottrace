@@ -26,7 +26,7 @@ public abstract class ClientLevelMixin {
                                                     double x, double y, double z,
                                                     double vx, double vy, double vz,
                                                     CallbackInfo ci) {
-        if (TrailSourceContext.active() && particle instanceof TrailSmokeParticleData) {
+        if (TrailSourceContext.shouldSuppress() && particle instanceof TrailSmokeParticleData) {
             ci.cancel();
         }
     }
@@ -36,7 +36,7 @@ public abstract class ClientLevelMixin {
         at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;tick()V")
     )
     private void cbc_longershottrace$markEntityTick(Entity entity) {
-        TrailSourceContext.enter();
+        TrailSourceContext.enter(entity);
         try {
             entity.tick();
         } finally {
@@ -44,4 +44,3 @@ public abstract class ClientLevelMixin {
         }
     }
 }
-

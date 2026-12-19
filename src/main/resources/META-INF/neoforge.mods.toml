@@ -37,6 +37,19 @@ versionRange = "${cbc_version_range}"
 ordering = "AFTER"
 side = "BOTH"
 
+[[dependencies."${mod_id}"]]
+modId = "distanthorizons"
+type = "optional"
+versionRange = "[3.4.1,)"
+ordering = "NONE"
+side = "CLIENT"
+
+[[dependencies."${mod_id}"]]
+modId = "ssrd"
+type = "optional"
+versionRange = "[2.1.0,)"
+ordering = "NONE"
+side = "CLIENT"
+
 [[mixins]]
 config = "cbc_longershottrace.mixins.json"
-

@@ -1,31 +1,38 @@
 package com.sharky.longershottrace.client;
 
+import net.minecraft.world.entity.Entity;
+import rbasamoyai.createbigcannons.munitions.AbstractCannonProjectile;
+
 /**
  * Marks the client-side entity tick whose local CBC smoke emission is replaced
  * by server broadcast. Calls arriving outside that window (for example a
  * client-only virtual projectile) are left alone.
  */
 public final class TrailSourceContext {
-    private static final ThreadLocal<Integer> DEPTH = ThreadLocal.withInitial(() -> 0);
+    private static final ThreadLocal<Entity> CURRENT_ENTITY = new ThreadLocal<>();
+    private static volatile boolean broadcastingEnabled;
 
     private TrailSourceContext() {
     }
 
-    public static void enter() {
-        DEPTH.set(DEPTH.get() + 1);
+    public static void enter(Entity entity) {
+        CURRENT_ENTITY.set(entity);
     }
 
     public static void exit() {
-        int remaining = DEPTH.get() - 1;
-        if (remaining <= 0) {
-            DEPTH.remove();
-        } else {
-            DEPTH.set(remaining);
-        }
+        CURRENT_ENTITY.remove();
     }
 
-    public static boolean active() {
-        return DEPTH.get() > 0;
+    public static void setBroadcastingEnabled(boolean enabled) {
+        broadcastingEnabled = enabled;
+    }
+
+    /**
+     * Suppress local smoke only for CBC-family projectiles while the server has
+     * confirmed that it is broadcasting replacements. Other entity types and
+     * disabled servers keep their original client-side emission.
+     */
+    public static boolean shouldSuppress() {
+        return broadcastingEnabled && CURRENT_ENTITY.get() instanceof AbstractCannonProjectile;
     }
 }
-

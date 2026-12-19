@@ -1,6 +1,7 @@
 package com.sharky.longershottrace;
 
 import com.sharky.longershottrace.network.TrailBatchPayload;
+import com.sharky.longershottrace.network.TrailStatusPayload;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -23,6 +24,10 @@ public final class LongerShotTrace {
             TrailBatchPayload.STREAM_CODEC,
             TrailBatchPayload::handle
         );
+        event.registrar("1").playToClient(
+            TrailStatusPayload.TYPE,
+            TrailStatusPayload.STREAM_CODEC,
+            TrailStatusPayload::handle
+        );
     }
 }
-
